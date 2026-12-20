@@ -12,7 +12,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 /** Independent, single-trial system identification. No follower or automatic return. */
-@TeleOp(name="SafeForesightTuner", group="Test")
+@TeleOp(name="Safe Foresight Tuner", group="Test")
 public class SafeForesightTuner extends LinearOpMode {
     private enum Axis { FORWARD, STRAFE, HEADING }
     private enum Test { STEP, COAST, BRAKING }
