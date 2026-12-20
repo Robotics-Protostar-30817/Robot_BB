@@ -36,6 +36,7 @@ public class BlockerManualTest extends OpMode {
         showTelemetry();
     }
 
+
     private void showTelemetry() {
         telemetry.addLine("A: Open | B: Close");
         telemetry.addData("Commanded state", blocker.isOpen() ? "OPEN" : "CLOSED");
