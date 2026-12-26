@@ -25,7 +25,8 @@ public final class FlywheelEncoderManualTest extends OpMode {
     @Override public void init(){
         motor=hardwareMap.get(DcMotorEx.class,"flywheel");
         motor.setPower(0);
-        motor.setDirection(DcMotorSimple.Direction.REVERSE);
+        //motor.setDirection(DcMotorSimple.Direction.REVERSE);
+        motor.setDirection(DcMotorSimple.Direction.FORWARD);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         motor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,PIDF);

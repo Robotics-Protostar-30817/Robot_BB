@@ -17,11 +17,11 @@ Our robot software includes:
 
 ## Documentation
 
-| Resource | Description |
-|---|---|
+| Resource                                                                            | Description |
+|-------------------------------------------------------------------------------------|---|
 | [Team GitBook](https://robotics-protostar-30817.gitbook.io/ftc-programming-manual/) | Robot design, programming guides, subsystem documentation, and testing procedures |
-| [Team Javadoc](https://robotics-protostar-30817.github.io/Update_Robot/javadoc/) | Java API reference for the team's robot software |
-| [Robot Source Code](TeamCode/src/main/java/org/firstinspires/ftc/teamcode) | Java source files for the robot |
+| [Team Javadoc](https://robotics-protostar-30817.github.io/Robot_BB/javadoc/)        | Java API reference for the team's robot software |
+| [Robot Source Code](TeamCode/src/main/java/org/firstinspires/ftc/teamcode)          | Java source files for the robot |
 
 ## Project Structure
 

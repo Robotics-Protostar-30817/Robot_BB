@@ -118,7 +118,7 @@ public final class ContinuousShootingPIDF extends OpMode {
                     }
                     if (gamepad1.dpadLeftWasPressed()) {
                         double step = Math.min(0.01, Math.abs(selectedP) * p_step);
-                        selectedP = Math.min(Default_P, selectedP - step);
+                        selectedP = Math.max(Default_P, selectedP - step);
                     }
                 }else{
                     if (gamepad1.dpadRightWasPressed()) {
@@ -127,7 +127,7 @@ public final class ContinuousShootingPIDF extends OpMode {
                     }
                     if (gamepad1.dpadLeftWasPressed()) {
                         //double step = Math.min(0.01, Math.abs(selectedP) * p_step);
-                        selectedF = Math.min(9, selectedF- f_step);
+                        selectedF = Math.max(9, selectedF- f_step);
                     }
                 }
                 if (gamepad1.aWasPressed() && state == State.STOPPED) {

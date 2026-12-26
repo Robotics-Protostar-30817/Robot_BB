@@ -30,7 +30,8 @@ public final class FlywheelManualTest extends OpMode {
     @Override public void init() {
         motor = hardwareMap.get(DcMotorEx.class, MOTOR_NAME);
         motor.setPower(0);
-        motor.setDirection(DcMotorSimple.Direction.REVERSE);
+       // motor.setDirection(DcMotorSimple.Direction.REVERSE);
+        motor.setDirection(DcMotorSimple.Direction.FORWARD);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         minVoltage = Double.NaN;

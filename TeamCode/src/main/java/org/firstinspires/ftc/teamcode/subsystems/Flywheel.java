@@ -36,7 +36,7 @@ public final class Flywheel implements Subsystem {
      * control direction of flywheel motor
      */
     private DcMotorSimple.Direction flywheelDirection =
-            DcMotorSimple.Direction.REVERSE;
+            DcMotorSimple.Direction.FORWARD;//changed
     PIDFCoefficients coefficients = new PIDFCoefficients(
             FlywheelConfig.kP,
             FlywheelConfig.kI,
@@ -57,7 +57,7 @@ public final class Flywheel implements Subsystem {
         }
         motor = flywheelMotor;
         motor.setPower(0.0);
-        motor.setDirection(DcMotorSimple.Direction.REVERSE);
+        motor.setDirection(flywheelDirection);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         setCoefficients(coefficients);
