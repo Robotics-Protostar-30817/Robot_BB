@@ -1,5 +1,4 @@
 package org.firstinspires.ftc.teamcode.opmodes.tele;
-//package org.firstinspires.ftc.teamcode.opmodes.tele;
 
 import android.util.Log;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -23,13 +22,13 @@ public final class FlywheelDiagTest extends OpMode {
     private final ElapsedTime clock = new ElapsedTime();
     private final String session = UUID.randomUUID().toString();
     private static final double CPR = 28.0; // Verify actual motor encoder specification.
-    private static final double RATIO = 1.0/2.25; // Flywheel RPM / motor RPM; verify mechanically.
+    private static final double RATIO = 47/30.0; // Flywheel RPM / motor RPM; verify mechanically.
     private static final double MAX_SECONDS = 5.0;
     private static final double MAX_SPEED = 1500.0;
     private static final double MIN_VOLTAGE = 10.5;
     private double power = 0.10, target = 300.0;
     private double startTime, lastLog, previousTime, lastMotionTime;
-    private int zeroPosition, previousPosition, trial;
+    private int zeroPosition, previousPosition, lastPosition, trial;
     private double positionVelocity = Double.NaN;
     private boolean running;
     private String status = "Encoder only";
@@ -41,7 +40,7 @@ public final class FlywheelDiagTest extends OpMode {
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         motor.setVelocityPIDFCoefficients(10, 3, 0, 11.7);
-        zeroPosition = previousPosition = motor.getCurrentPosition();
+        zeroPosition = previousPosition = lastPosition = motor.getCurrentPosition();
         previousTime = lastMotionTime = clock.seconds();
         Log.i("FW_DIAG", "session,trial,time_s,mode,direction,running,power_setting,target_setting,position,delta_ticks,velocity,position_velocity,motor_rpm,estimated_wheel_rpm,current_A,voltage,run_mode,status");
         telemetry.addLine("Remove all pollens. Keep mechanism guarded. No transfer commands.");
@@ -77,7 +76,8 @@ public final class FlywheelDiagTest extends OpMode {
         double now = clock.seconds();
         int pos = motor.getCurrentPosition();
         double v = motor.getVelocity(), battery = voltage();
-        if (pos != previousPosition || !Double.isFinite(v) || Math.abs(v) > 5) lastMotionTime = now;
+        if (pos != lastPosition || !Double.isFinite(v) || Math.abs(v) > 5) lastMotionTime = now;
+        lastPosition = pos;
         if (now - previousTime >= 0.25) {
             positionVelocity = ((long)pos - previousPosition) / (now - previousTime);
             previousPosition = pos;
@@ -85,7 +85,8 @@ public final class FlywheelDiagTest extends OpMode {
         }
         boolean stationary = now - lastMotionTime >= 0.5;
         boolean enable = gamepad1.right_trigger > 0.7;
-        if (gamepad1.bWasPressed()) halt("Operator stop");
+        boolean startPressed = gamepad1.aWasPressed();
+        if (gamepad1.b) halt("Operator stop");
         else if (running) {
             if (!enable) halt("Trigger released");
             else if (now - startTime >= MAX_SECONDS) halt("Trial complete");
@@ -98,13 +99,13 @@ public final class FlywheelDiagTest extends OpMode {
             }
             if (gamepad1.yWasPressed() && !enable) {
                 motor.setDirection(motor.getDirection() == DcMotorSimple.Direction.FORWARD ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
-                zeroPosition = previousPosition = motor.getCurrentPosition();
+                zeroPosition = previousPosition = lastPosition = motor.getCurrentPosition();
                 previousTime = now;
                 positionVelocity = Double.NaN;
                 status = "Direction changed; verify physical clearance";
             }
             if (gamepad1.leftBumperWasPressed()) {
-                zeroPosition = previousPosition = motor.getCurrentPosition();
+                zeroPosition = previousPosition = lastPosition = motor.getCurrentPosition();
                 previousTime = now;
                 positionVelocity = Double.NaN;
             }
@@ -116,7 +117,7 @@ public final class FlywheelDiagTest extends OpMode {
                 if (mode == Mode.OPEN_LOOP) power = Math.max(0.05, power-0.05);
                 if (mode == Mode.VELOCITY) target = Math.max(100, target-50);
             }
-            if (gamepad1.aWasPressed() && enable && mode != Mode.ENCODER_ONLY && Double.isFinite(battery) && battery >= MIN_VOLTAGE && Double.isFinite(v)) {
+            if (startPressed && enable && mode != Mode.ENCODER_ONLY && Double.isFinite(battery) && battery >= MIN_VOLTAGE && Double.isFinite(v)) {
                 trial++;
                 startTime = now;
                 running = true;
@@ -131,9 +132,19 @@ public final class FlywheelDiagTest extends OpMode {
                 }
             }
         }
+        if (startPressed && !running && !gamepad1.b) {
+            if (mode == Mode.ENCODER_ONLY) status = "Start rejected: select powered mode";
+            else if (!enable) status = "Start rejected: hold RT fully first";
+            else if (!Double.isFinite(v)) status = "Start rejected: invalid encoder velocity";
+            else if (!Double.isFinite(battery) || battery < MIN_VOLTAGE) status = "Start rejected: battery voltage";
+            else if (!stationary) status = "Start rejected: encoder not stationary";
+        }
         double current = motor.getCurrent(CurrentUnit.AMPS);
         double rpm = v*60/CPR;
         PIDFCoefficients pidf = motor.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
+        telemetry.addData("RT / enabled / stationary", "%.2f / %b / %b", gamepad1.right_trigger, enable, stationary);
+        telemetry.addData("Stationary time (s)", "%.2f", now-lastMotionTime);
+        telemetry.addData("Running / trial", "%b / %d", running, trial);
         telemetry.addData("Mode / status", "%s / %s", mode, status);
         telemetry.addData("Direction / actual run mode", "%s / %s", motor.getDirection(), motor.getMode());
         telemetry.addData("Power setting / velocity setting", "%.2f / %.0f", power,target);

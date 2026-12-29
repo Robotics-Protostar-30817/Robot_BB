@@ -7,7 +7,7 @@ public final class FlywheelConfig {
     // Encoder and transmission
     public static final double TICKS_PER_REV = 28.0;
     //public static final double BELT_RATIO = 1.0;
-    public static final double BELT_RATIO = 1.0 / 2.25;
+    public static final double BELT_RATIO = 47/30.0;
     //public static final double RATED_MOTOR_RPM = 6000.0;
 
     // PIDF coefficients
